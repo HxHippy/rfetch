@@ -4,14 +4,17 @@ use crate::config::Config as AppConfig;
 pub struct LogoDisplay;
 
 impl LogoDisplay {
-    pub fn show_logo(os_name: &str, _config: &AppConfig) -> Vec<String> {
-        // For now, always use ASCII art until we can properly position images
-        // TODO: Implement proper image positioning alongside system info
+    pub fn show_logo(os_name: &str, config: &AppConfig) -> Vec<String> {
+        // Check for custom logo file path first
+        if let Some(ref path) = config.custom_logo_path {
+            if let Ok(contents) = std::fs::read_to_string(path) {
+                let lines: Vec<String> = contents.lines().map(|l| l.to_string()).collect();
+                if !lines.is_empty() {
+                    return lines;
+                }
+            }
+        }
 
-        // Custom image logos could be implemented here in the future
-        // For now, ASCII art provides excellent visual appeal and perfect layout compatibility
-
-        // Always use ASCII art for now
         AsciiArt::get_logo(os_name)
     }
 }

@@ -1,17 +1,21 @@
 # Build artifacts
 /target
-Cargo.lock
 
-# Development files
+# Development/build scripts
 batch_process_logos.sh
-DistLogos/
 scripts/
-generated_logos/
 
-# Test files and artifacts
-openlogo_debianv2_svg_logo*.rs
-openlogo_debianv2_svg_logo*.txt
+# Source distribution logos (raw images)
+DistLogos/
+
+# Test/temp files from ascii-maker (generated in CWD)
+openlogo_debianv2_svg_logo*
+
+# Images (except project logo)
 *.png
+!HxFetch.png
+
+# Neofetch reference
 neofetch
 
 # IDE and editor files

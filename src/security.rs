@@ -14,6 +14,19 @@ pub struct SecurityInfo {
 }
 
 impl SecurityInfo {
+    pub fn empty() -> Self {
+        Self {
+            firewall_status: "Unknown".to_string(),
+            selinux_status: "Not available".to_string(),
+            apparmor_status: "Not available".to_string(),
+            package_updates: "Unknown".to_string(),
+            ssh_status: "Unknown".to_string(),
+            fail2ban_status: "Not installed".to_string(),
+            disk_encryption: "None detected".to_string(),
+            secure_boot: "Unknown".to_string(),
+        }
+    }
+
     pub fn new() -> Self {
         Self {
             firewall_status: Self::get_firewall_status(),

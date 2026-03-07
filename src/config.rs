@@ -13,8 +13,12 @@ pub struct Config {
     pub show_storage: bool,
     pub show_shell: bool,
     pub show_desktop: bool,
+    pub show_wm: bool,
     pub show_terminal: bool,
     pub show_colors: bool,
+    pub show_resolution: bool,
+    pub show_architecture: bool,
+    pub show_init_system: bool,
 
     // Security options
     pub show_security: bool,
@@ -59,8 +63,12 @@ impl Default for Config {
             show_storage: true,
             show_shell: true,
             show_desktop: true,
+            show_wm: true,
             show_terminal: true,
             show_colors: true,
+            show_resolution: true,
+            show_architecture: true,
+            show_init_system: true,
 
             // Security defaults
             show_security: true,

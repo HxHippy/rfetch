@@ -34,7 +34,7 @@ impl AsciiArt {
             return Self::ubuntu_logo();
         }
         if os_lower.contains("debian") {
-            return Self::windows_subsystem_for_linux_apt_arch_linux_debian_linux_github_installation_spiral_theme_logos_logo();
+            return Self::debian_logo();
         }
         if os_lower.contains("arch") {
             return Self::arch_logo();
@@ -413,8 +413,7 @@ impl AsciiArt {
         ]
     }
 
-    fn windows_subsystem_for_linux_apt_arch_linux_debian_linux_github_installation_spiral_theme_logos_logo(
-    ) -> Vec<String> {
+    fn debian_logo() -> Vec<String> {
         vec![
             "[38;2;230;230;230mMMMMMM[38;2;230;227;228mM[38;2;227;171;190mw[38;2;222;110;150mX[38;2;219;64;119mf[38;2;217;32;98m)[38;2;216;13;85m}[38;2;215;7;82m[[38;2;216;14;86m}[38;2;217;33;99m([38;2;219;66;120mj[38;2;223;112;151mX[38;2;227;174;192mq[38;2;230;228;228mM[38;2;230;230;230mMMMMMM[0m".to_string(),
             "[38;2;230;230;230mMMMM[38;2;230;221;224m#[38;2;224;125;160mJ[38;2;217;29;96m)[38;2;215;6;81m[[[[[[[[[[[[38;2;217;32;98m)[38;2;224;130;163mC[38;2;230;223;225m#[38;2;230;230;230mMMMM[0m".to_string(),

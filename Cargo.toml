@@ -1,6 +1,6 @@
 [package]
 name = "hxfetch"
-version = "0.1.2"
+version = "0.2.0"
 edition = "2021"
 description = "A fast, modern system information tool with 84+ ASCII art logos and built-in image-to-ASCII converter"
 license = "MIT"
@@ -22,7 +22,7 @@ exclude = [
 ]
 
 [dependencies]
-sysinfo = "0.30"
+sysinfo = "0.33"
 colored = "2.0"
 clap = { version = "4.0", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }

@@ -32,7 +32,7 @@ impl Display {
             .unwrap_or(0);
 
         // Add extra spacing (gap) after the logo
-        let gap = 8; // Adjust this number to make the gap wider/narrower
+        let gap = 8;
         let total_width = max_logo_width + gap;
 
         let max_lines = std::cmp::max(logo.len(), info_lines.len());
@@ -58,10 +58,10 @@ impl Display {
     fn format_system_info(&self, info: &SystemInfo, screenshot_mode: bool) -> Vec<String> {
         let mut lines = Vec::new();
 
-        // Title with hostname
+        // Title with user@hostname
         lines.push(format!(
             "{}@{}",
-            info.hostname
+            info.username
                 .color(self.config.accent_color.to_colored_string())
                 .bold(),
             info.hostname
@@ -70,8 +70,9 @@ impl Display {
         ));
 
         // Separator
+        let title_len = info.username.len() + 1 + info.hostname.len();
         lines.push(
-            "-".repeat(info.hostname.len() * 2 + 1)
+            "-".repeat(title_len)
                 .color(self.config.separator_color.to_colored_string())
                 .to_string(),
         );
@@ -81,12 +82,20 @@ impl Display {
             lines.push(self.format_info_line("OS", &info.os));
         }
 
+        if self.config.show_architecture {
+            lines.push(self.format_info_line("Arch", &info.architecture));
+        }
+
         if self.config.show_kernel {
             lines.push(self.format_info_line("Kernel", &info.kernel));
         }
 
         if self.config.show_uptime {
             lines.push(self.format_info_line("Uptime", &info.uptime));
+        }
+
+        if self.config.show_init_system && info.init_system != "Unknown" {
+            lines.push(self.format_info_line("Init", &info.init_system));
         }
 
         if self.config.show_cpu {
@@ -109,8 +118,16 @@ impl Display {
             lines.push(self.format_info_line("DE", &info.desktop));
         }
 
+        if self.config.show_wm && info.wm != "Unknown" {
+            lines.push(self.format_info_line("WM", &info.wm));
+        }
+
         if self.config.show_terminal {
             lines.push(self.format_info_line("Terminal", &info.terminal));
+        }
+
+        if self.config.show_resolution && info.resolution != "Unknown" {
+            lines.push(self.format_info_line("Resolution", &info.resolution));
         }
 
         if self.config.show_gpu && info.gpu != "Unknown" {
@@ -140,7 +157,6 @@ impl Display {
             );
 
             if !screenshot_mode {
-                // Only show detailed security info when NOT in screenshot mode
                 if self.config.show_firewall && info.security.firewall_status != "None detected" {
                     lines.push(self.format_info_line("Firewall", &info.security.firewall_status));
                 }
@@ -162,7 +178,6 @@ impl Display {
                 }
             }
 
-            // These are safe to show in screenshot mode (defensive security is good to share)
             if self.config.show_apparmor && info.security.apparmor_status != "Not available" {
                 lines.push(self.format_info_line("AppArmor", &info.security.apparmor_status));
             }
@@ -175,7 +190,6 @@ impl Display {
                 lines.push(self.format_info_line("Encryption", &info.security.disk_encryption));
             }
 
-            // In screenshot mode, show a general security summary instead of details
             if screenshot_mode {
                 lines.push(
                     "Additional security details hidden in screenshot mode"
@@ -202,7 +216,7 @@ impl Display {
 
         // Color palette
         if self.config.show_colors {
-            lines.push(self.format_color_palette());
+            lines.extend(self.format_color_palette());
         }
 
         lines
@@ -218,23 +232,41 @@ impl Display {
         )
     }
 
-    fn format_color_palette(&self) -> String {
-        let colors = [
-            "███".black(),
-            "███".red(),
-            "███".green(),
-            "███".yellow(),
-            "███".blue(),
-            "███".magenta(),
-            "███".cyan(),
-            "███".white(),
+    fn format_color_palette(&self) -> Vec<String> {
+        let normal = [
+            "###".black(),
+            "###".red(),
+            "###".green(),
+            "###".yellow(),
+            "###".blue(),
+            "###".magenta(),
+            "###".cyan(),
+            "###".white(),
         ];
 
-        colors
-            .iter()
-            .map(|c| c.to_string())
-            .collect::<Vec<_>>()
-            .join("")
+        let bright = [
+            "###".bright_black(),
+            "###".bright_red(),
+            "###".bright_green(),
+            "###".bright_yellow(),
+            "###".bright_blue(),
+            "###".bright_magenta(),
+            "###".bright_cyan(),
+            "###".bright_white(),
+        ];
+
+        vec![
+            normal
+                .iter()
+                .map(|c| c.to_string())
+                .collect::<Vec<_>>()
+                .join(""),
+            bright
+                .iter()
+                .map(|c| c.to_string())
+                .collect::<Vec<_>>()
+                .join(""),
+        ]
     }
 
     // Calculate visual width of a string, excluding ANSI escape sequences
@@ -246,7 +278,6 @@ impl Display {
             if ch == '\x1b' {
                 // Skip ANSI escape sequence
                 if chars.next() == Some('[') {
-                    // Continue until we find the end of the escape sequence
                     for escape_char in chars.by_ref() {
                         if escape_char.is_ascii_alphabetic() || escape_char == 'm' {
                             break;
@@ -272,6 +303,14 @@ pub enum ColorChoice {
     Cyan,
     White,
     Black,
+    BrightRed,
+    BrightGreen,
+    BrightBlue,
+    BrightYellow,
+    BrightMagenta,
+    BrightCyan,
+    BrightWhite,
+    BrightBlack,
 }
 
 impl ColorChoice {
@@ -285,6 +324,14 @@ impl ColorChoice {
             ColorChoice::Cyan => Color::Cyan,
             ColorChoice::White => Color::White,
             ColorChoice::Black => Color::Black,
+            ColorChoice::BrightRed => Color::BrightRed,
+            ColorChoice::BrightGreen => Color::BrightGreen,
+            ColorChoice::BrightBlue => Color::BrightBlue,
+            ColorChoice::BrightYellow => Color::BrightYellow,
+            ColorChoice::BrightMagenta => Color::BrightMagenta,
+            ColorChoice::BrightCyan => Color::BrightCyan,
+            ColorChoice::BrightWhite => Color::BrightWhite,
+            ColorChoice::BrightBlack => Color::BrightBlack,
         }
     }
 }

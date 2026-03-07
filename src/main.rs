@@ -15,7 +15,7 @@ use clap::{Arg, Command};
 
 fn main() {
     let matches = Command::new("hxfetch")
-        .version("0.1.2")
+        .version("0.2.0")
         .author("HxHippy <hxhippy@gmail.com>")
         .about("A fast system information tool written in Rust")
         .arg(
@@ -50,10 +50,31 @@ fn main() {
                 .help("Launch the ASCII art maker tool")
                 .action(clap::ArgAction::SetTrue),
         )
+        .arg(
+            Arg::new("list-logos")
+                .long("list-logos")
+                .help("List all custom logos configured in logos.toml")
+                .action(clap::ArgAction::SetTrue),
+        )
         .get_matches();
 
     if matches.get_flag("ascii-maker") {
         crate::ascii_maker::AsciiMaker::run();
+        return;
+    }
+
+    if matches.get_flag("list-logos") {
+        let logo_config = crate::logo_config::LogoConfig::load();
+        let logos = logo_config.list_logos();
+        if logos.is_empty() {
+            println!("No custom logos configured.");
+            println!("Use 'hxfetch --ascii-maker' to create custom logos.");
+        } else {
+            println!("Custom logos ({}):", logos.len());
+            for name in logos {
+                println!("  - {}", name);
+            }
+        }
         return;
     }
 
@@ -72,10 +93,9 @@ fn main() {
         Config::load()
     };
 
-    // Enable screenshot mode if flag is set
     let screenshot_mode = matches.get_flag("screenshot");
 
-    let system_info = SystemInfo::new();
+    let system_info = SystemInfo::new(&config);
     let display = Display::new(config);
 
     display.show(&system_info, screenshot_mode);
