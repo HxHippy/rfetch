@@ -15,7 +15,7 @@ use clap::{Arg, Command};
 
 fn main() {
     let matches = Command::new("hxfetch")
-        .version("0.2.0")
+        .version(env!("CARGO_PKG_VERSION"))
         .author("HxHippy <hxhippy@gmail.com>")
         .about("A fast system information tool written in Rust")
         .arg(

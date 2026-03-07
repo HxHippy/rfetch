@@ -1,3 +1,4 @@
+use crate::sysinfo::UNKNOWN;
 use std::fs;
 use std::process::Command;
 
@@ -16,14 +17,14 @@ pub struct SecurityInfo {
 impl SecurityInfo {
     pub fn empty() -> Self {
         Self {
-            firewall_status: "Unknown".to_string(),
+            firewall_status: UNKNOWN.to_string(),
             selinux_status: "Not available".to_string(),
             apparmor_status: "Not available".to_string(),
-            package_updates: "Unknown".to_string(),
-            ssh_status: "Unknown".to_string(),
+            package_updates: UNKNOWN.to_string(),
+            ssh_status: UNKNOWN.to_string(),
             fail2ban_status: "Not installed".to_string(),
             disk_encryption: "None detected".to_string(),
-            secure_boot: "Unknown".to_string(),
+            secure_boot: UNKNOWN.to_string(),
         }
     }
 
@@ -42,8 +43,8 @@ impl SecurityInfo {
 
     fn get_firewall_status() -> String {
         // Check ufw first (Ubuntu/Debian default)
-        if let Ok(output) = Command::new("ufw").arg("status").output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("ufw").arg("status").output()
+            && output.status.success() {
                 let status = String::from_utf8_lossy(&output.stdout);
                 if status.contains("Status: active") {
                     return "UFW: Active".to_string();
@@ -51,11 +52,10 @@ impl SecurityInfo {
                     return "UFW: Inactive".to_string();
                 }
             }
-        }
 
         // Check iptables
-        if let Ok(output) = Command::new("iptables").args(["-L", "-n"]).output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("iptables").args(["-L", "-n"]).output()
+            && output.status.success() {
                 let rules = String::from_utf8_lossy(&output.stdout);
                 let rule_count = rules
                     .lines()
@@ -70,17 +70,15 @@ impl SecurityInfo {
                     return format!("iptables: {} rules", rule_count);
                 }
             }
-        }
 
         // Check firewalld
-        if let Ok(output) = Command::new("firewall-cmd").arg("--state").output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("firewall-cmd").arg("--state").output()
+            && output.status.success() {
                 let status = String::from_utf8_lossy(&output.stdout);
                 if status.trim() == "running" {
                     return "firewalld: Active".to_string();
                 }
             }
-        }
 
         "None detected".to_string()
     }
@@ -94,18 +92,17 @@ impl SecurityInfo {
             }
         }
 
-        if let Ok(output) = Command::new("getenforce").output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("getenforce").output()
+            && output.status.success() {
                 return String::from_utf8_lossy(&output.stdout).trim().to_string();
             }
-        }
 
         "Not available".to_string()
     }
 
     fn get_apparmor_status() -> String {
-        if let Ok(contents) = fs::read_to_string("/sys/module/apparmor/parameters/enabled") {
-            if contents.trim() == "Y" {
+        if let Ok(contents) = fs::read_to_string("/sys/module/apparmor/parameters/enabled")
+            && contents.trim() == "Y" {
                 // Check how many profiles are loaded
                 if let Ok(profiles) = fs::read_to_string("/sys/kernel/security/apparmor/profiles") {
                     let profile_count = profiles.lines().count();
@@ -113,24 +110,22 @@ impl SecurityInfo {
                 }
                 return "Active".to_string();
             }
-        }
 
-        if let Ok(output) = Command::new("aa-status").output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("aa-status").output()
+            && output.status.success() {
                 let status = String::from_utf8_lossy(&output.stdout);
                 if let Some(line) = status.lines().find(|l| l.contains("profiles are loaded")) {
                     return format!("Active ({})", line.trim());
                 }
             }
-        }
 
         "Not available".to_string()
     }
 
     fn get_package_updates() -> String {
         // Check for apt-based systems
-        if let Ok(output) = Command::new("apt").args(["list", "--upgradable"]).output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("apt").args(["list", "--upgradable"]).output()
+            && output.status.success() {
                 let upgradeable = String::from_utf8_lossy(&output.stdout);
                 let count = upgradeable
                     .lines()
@@ -143,7 +138,6 @@ impl SecurityInfo {
                     return "Up to date".to_string();
                 }
             }
-        }
 
         // Check for yum/dnf-based systems
         if let Ok(output) = Command::new("dnf")
@@ -164,7 +158,7 @@ impl SecurityInfo {
             }
         }
 
-        "Unknown".to_string()
+        UNKNOWN.to_string()
     }
 
     fn get_ssh_status() -> String {
@@ -209,16 +203,14 @@ impl SecurityInfo {
         if let Ok(output) = Command::new("systemctl")
             .args(["is-active", "fail2ban"])
             .output()
-        {
-            if output.status.success() {
+            && output.status.success() {
                 let status = String::from_utf8_lossy(&output.stdout);
                 match status.trim() {
                     "active" => {
                         // Get jail count if possible
                         if let Ok(jail_output) =
                             Command::new("fail2ban-client").arg("status").output()
-                        {
-                            if jail_output.status.success() {
+                            && jail_output.status.success() {
                                 let jail_status = String::from_utf8_lossy(&jail_output.stdout);
                                 if let Some(line) =
                                     jail_status.lines().find(|l| l.contains("Jail list:"))
@@ -229,22 +221,20 @@ impl SecurityInfo {
                                     return format!("Active ({} jails)", jail_count);
                                 }
                             }
-                        }
                         return "Active".to_string();
                     }
                     "inactive" => return "Inactive".to_string(),
                     _ => {}
                 }
             }
-        }
 
         "Not installed".to_string()
     }
 
     fn get_disk_encryption_status() -> String {
         // Check for LUKS encryption
-        if let Ok(output) = Command::new("lsblk").args(["-f"]).output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("lsblk").args(["-f"]).output()
+            && output.status.success() {
                 let lsblk_output = String::from_utf8_lossy(&output.stdout);
                 if lsblk_output.contains("crypto_LUKS") {
                     let luks_count = lsblk_output
@@ -254,14 +244,12 @@ impl SecurityInfo {
                     return format!("LUKS ({} encrypted)", luks_count);
                 }
             }
-        }
 
         // Check for encrypted filesystems in /proc/mounts
-        if let Ok(contents) = fs::read_to_string("/proc/mounts") {
-            if contents.contains("dm-crypt") {
+        if let Ok(contents) = fs::read_to_string("/proc/mounts")
+            && contents.contains("dm-crypt") {
                 return "dm-crypt detected".to_string();
             }
-        }
 
         "None detected".to_string()
     }
@@ -269,8 +257,8 @@ impl SecurityInfo {
     fn get_secure_boot_status() -> String {
         if let Ok(contents) = fs::read_to_string(
             "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c",
-        ) {
-            if contents.len() >= 5 {
+        )
+            && contents.len() >= 5 {
                 let secure_boot_enabled = contents.as_bytes()[4] == 1;
                 if secure_boot_enabled {
                     return "Enabled".to_string();
@@ -278,11 +266,10 @@ impl SecurityInfo {
                     return "Disabled".to_string();
                 }
             }
-        }
 
         // Alternative check using mokutil
-        if let Ok(output) = Command::new("mokutil").arg("--sb-state").output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("mokutil").arg("--sb-state").output()
+            && output.status.success() {
                 let status = String::from_utf8_lossy(&output.stdout);
                 if status.contains("SecureBoot enabled") {
                     return "Enabled".to_string();
@@ -290,8 +277,7 @@ impl SecurityInfo {
                     return "Disabled".to_string();
                 }
             }
-        }
 
-        "Unknown".to_string()
+        UNKNOWN.to_string()
     }
 }

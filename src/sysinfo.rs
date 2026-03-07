@@ -4,6 +4,8 @@ use std::fs;
 use std::process::Command;
 use sysinfo::System;
 
+pub const UNKNOWN: &str = "Unknown";
+
 #[derive(Debug, Clone)]
 pub struct SystemInfo {
     pub username: String,
@@ -51,57 +53,57 @@ impl SystemInfo {
             kernel: if config.show_kernel {
                 Self::get_kernel_version()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             uptime: if config.show_uptime {
                 Self::get_uptime()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             cpu: if config.show_cpu {
                 Self::get_cpu_info(&sys)
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             memory: if config.show_memory {
                 Self::get_memory_info(&sys)
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             storage: if config.show_storage {
                 Self::get_storage_info()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             shell: if config.show_shell {
                 Self::get_shell()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             desktop: if config.show_desktop {
                 Self::get_desktop_environment()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             wm: if config.show_wm {
                 Self::get_window_manager()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             terminal: if config.show_terminal {
                 Self::get_terminal()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             resolution: if config.show_resolution {
                 Self::get_resolution()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             init_system: if config.show_init_system {
                 Self::get_init_system()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             security: if config.show_security {
                 SecurityInfo::new()
@@ -111,22 +113,22 @@ impl SystemInfo {
             gpu: if config.show_gpu {
                 Self::get_gpu_info()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             temperature: if config.show_temperature {
                 Self::get_temperature()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             network: if config.show_network {
                 Self::get_network_info()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
             packages: if config.show_packages {
                 Self::get_package_count()
             } else {
-                "Unknown".into()
+                UNKNOWN.into()
             },
         }
     }
@@ -136,12 +138,11 @@ impl SystemInfo {
             .or_else(|_| std::env::var("LOGNAME"))
             .unwrap_or_else(|_| {
                 // Fallback: read from /etc/passwd via uid
-                if let Ok(output) = Command::new("id").arg("-un").output() {
-                    if output.status.success() {
+                if let Ok(output) = Command::new("id").arg("-un").output()
+                    && output.status.success() {
                         return String::from_utf8_lossy(&output.stdout).trim().to_string();
                     }
-                }
-                "Unknown".to_string()
+                UNKNOWN.to_string()
             })
     }
 
@@ -165,7 +166,7 @@ impl SystemInfo {
                     return line
                         .split('=')
                         .nth(1)
-                        .unwrap_or("Unknown")
+                        .unwrap_or(UNKNOWN)
                         .trim_matches('"')
                         .to_string();
                 }
@@ -175,39 +176,34 @@ impl SystemInfo {
     }
 
     fn get_macos_os_info() -> String {
-        if let Ok(output) = Command::new("sw_vers").arg("-productName").output() {
-            if let Ok(product) = String::from_utf8(output.stdout) {
+        if let Ok(output) = Command::new("sw_vers").arg("-productName").output()
+            && let Ok(product) = String::from_utf8(output.stdout) {
                 if let Ok(version_output) = Command::new("sw_vers").arg("-productVersion").output()
-                {
-                    if let Ok(version) = String::from_utf8(version_output.stdout) {
+                    && let Ok(version) = String::from_utf8(version_output.stdout) {
                         return format!("{} {}", product.trim(), version.trim());
                     }
-                }
                 return product.trim().to_string();
             }
-        }
         "macOS".to_string()
     }
 
     fn get_kernel_version() -> String {
         match std::env::consts::OS {
             "linux" => {
-                if let Ok(contents) = fs::read_to_string("/proc/version") {
-                    if let Some(version) = contents.split_whitespace().nth(2) {
+                if let Ok(contents) = fs::read_to_string("/proc/version")
+                    && let Some(version) = contents.split_whitespace().nth(2) {
                         return version.to_string();
                     }
-                }
-                "Unknown".to_string()
+                UNKNOWN.to_string()
             }
             "macos" => {
-                if let Ok(output) = Command::new("uname").arg("-r").output() {
-                    if let Ok(version) = String::from_utf8(output.stdout) {
+                if let Ok(output) = Command::new("uname").arg("-r").output()
+                    && let Ok(version) = String::from_utf8(output.stdout) {
                         return format!("Darwin {}", version.trim());
                     }
-                }
-                "Unknown".to_string()
+                UNKNOWN.to_string()
             }
-            _ => "Unknown".to_string(),
+            _ => UNKNOWN.to_string(),
         }
     }
 
@@ -215,12 +211,11 @@ impl SystemInfo {
         if let Ok(hostname) = fs::read_to_string("/etc/hostname") {
             return hostname.trim().to_string();
         }
-        if let Ok(output) = Command::new("hostname").output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("hostname").output()
+            && output.status.success() {
                 return String::from_utf8_lossy(&output.stdout).trim().to_string();
             }
-        }
-        "Unknown".to_string()
+        UNKNOWN.to_string()
     }
 
     fn get_uptime() -> String {
@@ -244,7 +239,7 @@ impl SystemInfo {
             let cpu_count = sys.cpus().len();
             format!("{} ({} cores)", cpu_name, cpu_count)
         } else {
-            "Unknown".to_string()
+            UNKNOWN.to_string()
         }
     }
 
@@ -301,16 +296,16 @@ impl SystemInfo {
                 )
             }
         } else {
-            "Unknown".to_string()
+            UNKNOWN.to_string()
         }
     }
 
     fn get_shell() -> String {
         std::env::var("SHELL")
-            .unwrap_or_else(|_| "Unknown".to_string())
+            .unwrap_or_else(|_| UNKNOWN.to_string())
             .split('/')
             .next_back()
-            .unwrap_or("Unknown")
+            .unwrap_or(UNKNOWN)
             .to_string()
     }
 
@@ -322,14 +317,13 @@ impl SystemInfo {
         ];
 
         for var in &de_vars {
-            if let Ok(value) = std::env::var(var) {
-                if !value.is_empty() {
+            if let Ok(value) = std::env::var(var)
+                && !value.is_empty() {
                     return value;
                 }
-            }
         }
 
-        "Unknown".to_string()
+        UNKNOWN.to_string()
     }
 
     fn get_window_manager() -> String {
@@ -349,45 +343,40 @@ impl SystemInfo {
         }
 
         // Try wmctrl (X11)
-        if let Ok(output) = Command::new("wmctrl").args(["-m"]).output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("wmctrl").args(["-m"]).output()
+            && output.status.success() {
                 let wmctrl_output = String::from_utf8_lossy(&output.stdout);
                 for line in wmctrl_output.lines() {
-                    if line.starts_with("Name:") {
-                        if let Some(name) = line.split(':').nth(1) {
+                    if line.starts_with("Name:")
+                        && let Some(name) = line.split(':').nth(1) {
                             let name = name.trim();
                             if !name.is_empty() && name != "N/A" {
                                 return name.to_string();
                             }
                         }
-                    }
                 }
             }
-        }
 
         // Try xprop for X11
         if let Ok(output) = Command::new("xprop")
             .args(["-root", "_NET_WM_NAME"])
             .output()
-        {
-            if output.status.success() {
+            && output.status.success() {
                 let xprop_output = String::from_utf8_lossy(&output.stdout);
                 if let Some(name) = xprop_output.split('"').nth(1) {
                     return name.to_string();
                 }
             }
-        }
 
-        "Unknown".to_string()
+        UNKNOWN.to_string()
     }
 
     fn get_terminal() -> String {
         // Check specific terminal environment variables (most reliable)
-        if let Ok(term_program) = std::env::var("TERM_PROGRAM") {
-            if !term_program.is_empty() {
+        if let Ok(term_program) = std::env::var("TERM_PROGRAM")
+            && !term_program.is_empty() {
                 return term_program;
             }
-        }
 
         // Known terminal-specific env vars
         let terminal_env_checks = [
@@ -413,7 +402,7 @@ impl SystemInfo {
         }
 
         // Fallback to TERM
-        std::env::var("TERM").unwrap_or_else(|_| "Unknown".to_string())
+        std::env::var("TERM").unwrap_or_else(|_| UNKNOWN.to_string())
     }
 
     fn detect_terminal_from_process() -> Option<String> {
@@ -472,8 +461,8 @@ impl SystemInfo {
         let mut resolutions = Vec::new();
 
         // Try xrandr (works on X11 and XWayland)
-        if let Ok(output) = Command::new("xrandr").args(["--current"]).output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("xrandr").args(["--current"]).output()
+            && output.status.success() {
                 let xrandr = String::from_utf8_lossy(&output.stdout);
                 for line in xrandr.lines() {
                     if line.contains(" connected") {
@@ -483,13 +472,10 @@ impl SystemInfo {
                                     .chars()
                                     .next()
                                     .is_some_and(|c| c.is_ascii_digit())
-                            {
-                                if let Some(res) = word.split('+').next() {
-                                    if res.contains('x') {
+                                && let Some(res) = word.split('+').next()
+                                    && res.contains('x') {
                                         resolutions.push(res.to_string());
                                     }
-                                }
-                            }
                         }
                     }
                 }
@@ -497,17 +483,16 @@ impl SystemInfo {
                     return resolutions.join(", ");
                 }
             }
-        }
 
         // Try hyprctl for Hyprland
-        if let Ok(output) = Command::new("hyprctl").args(["monitors"]).output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("hyprctl").args(["monitors"]).output()
+            && output.status.success() {
                 let monitors = String::from_utf8_lossy(&output.stdout);
                 for line in monitors.lines() {
                     let trimmed = line.trim();
                     // Format: "2560x1440@144.00000 at 0x0"
-                    if trimmed.contains('x') && trimmed.contains('@') {
-                        if let Some(res) = trimmed.split('@').next() {
+                    if trimmed.contains('x') && trimmed.contains('@')
+                        && let Some(res) = trimmed.split('@').next() {
                             let res = res.trim();
                             if res.contains('x')
                                 && res
@@ -518,41 +503,36 @@ impl SystemInfo {
                                 resolutions.push(res.to_string());
                             }
                         }
-                    }
                 }
                 if !resolutions.is_empty() {
                     return resolutions.join(", ");
                 }
             }
-        }
 
         // Try swaymsg for Sway
         if let Ok(output) = Command::new("swaymsg")
             .args(["-t", "get_outputs"])
             .output()
-        {
-            if output.status.success() {
+            && output.status.success() {
                 let sway_output = String::from_utf8_lossy(&output.stdout);
                 for line in sway_output.lines() {
                     let trimmed = line.trim();
-                    if trimmed.contains("Current mode:") {
-                        if let Some(mode_part) = trimmed.split("Current mode:").nth(1) {
+                    if trimmed.contains("Current mode:")
+                        && let Some(mode_part) = trimmed.split("Current mode:").nth(1) {
                             let mode = mode_part.trim();
                             if let Some(res) = mode.split(" @").next().or_else(|| mode.split('@').next()) {
                                 resolutions.push(res.trim().to_string());
                             }
                         }
-                    }
                 }
                 if !resolutions.is_empty() {
                     return resolutions.join(", ");
                 }
             }
-        }
 
         // Try wlr-randr for generic wlroots compositors
-        if let Ok(output) = Command::new("wlr-randr").output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("wlr-randr").output()
+            && output.status.success() {
                 let wlr_output = String::from_utf8_lossy(&output.stdout);
                 for line in wlr_output.lines() {
                     let trimmed = line.trim();
@@ -567,9 +547,8 @@ impl SystemInfo {
                     return resolutions.join(", ");
                 }
             }
-        }
 
-        "Unknown".to_string()
+        UNKNOWN.to_string()
     }
 
     fn get_architecture() -> String {
@@ -605,7 +584,7 @@ impl SystemInfo {
             return "OpenRC".to_string();
         }
 
-        "Unknown".to_string()
+        UNKNOWN.to_string()
     }
 
     fn get_gpu_info() -> String {
@@ -613,8 +592,7 @@ impl SystemInfo {
         if let Ok(output) = Command::new("nvidia-smi")
             .args(["--query-gpu=name", "--format=csv,noheader,nounits"])
             .output()
-        {
-            if output.status.success() {
+            && output.status.success() {
                 let nvidia_output = String::from_utf8_lossy(&output.stdout);
                 if let Some(gpu_name) = nvidia_output.lines().next() {
                     let gpu_name = gpu_name.trim();
@@ -626,35 +604,30 @@ impl SystemInfo {
                     }
                 }
             }
-        }
 
         // Try AMD GPU detection
         if let Ok(output) = Command::new("rocm-smi")
             .args(["--showproductname"])
             .output()
-        {
-            if output.status.success() {
+            && output.status.success() {
                 let amd_output = String::from_utf8_lossy(&output.stdout);
                 for line in amd_output.lines() {
-                    if line.contains("Card series:") || line.contains("Card model:") {
-                        if let Some(model) = line.split(':').nth(1) {
+                    if (line.contains("Card series:") || line.contains("Card model:"))
+                        && let Some(model) = line.split(':').nth(1) {
                             return format!("AMD {}", model.trim());
                         }
-                    }
                 }
             }
-        }
 
         // Try lspci for comprehensive GPU detection
         if let Ok(output) = Command::new("lspci").output() {
             let lspci_output = String::from_utf8_lossy(&output.stdout);
             for line in lspci_output.lines() {
                 let lower_line = line.to_lowercase();
-                if lower_line.contains("vga")
+                if (lower_line.contains("vga")
                     || lower_line.contains("3d")
-                    || lower_line.contains("display")
-                {
-                    if let Some(gpu_part) = line.split(": ").nth(1) {
+                    || lower_line.contains("display"))
+                    && let Some(gpu_part) = line.split(": ").nth(1) {
                         let gpu_info = gpu_part.to_string();
 
                         if lower_line.contains("nvidia")
@@ -674,7 +647,6 @@ impl SystemInfo {
 
                         return gpu_info;
                     }
-                }
             }
         }
 
@@ -682,8 +654,8 @@ impl SystemInfo {
         if let Ok(output) = Command::new("glxinfo").args(["-B"]).output() {
             let glx_output = String::from_utf8_lossy(&output.stdout);
             for line in glx_output.lines() {
-                if line.trim().starts_with("OpenGL renderer string:") {
-                    if let Some(renderer) = line.split(": ").nth(1) {
+                if line.trim().starts_with("OpenGL renderer string:")
+                    && let Some(renderer) = line.split(": ").nth(1) {
                         let renderer_info = renderer.trim();
 
                         if renderer_info.to_lowercase().contains("nvidia")
@@ -698,28 +670,25 @@ impl SystemInfo {
 
                         return renderer_info.to_string();
                     }
-                }
             }
         }
 
         // macOS GPU detection
-        if std::env::consts::OS == "macos" {
-            if let Ok(output) = Command::new("system_profiler")
+        if std::env::consts::OS == "macos"
+            && let Ok(output) = Command::new("system_profiler")
                 .args(["SPDisplaysDataType"])
                 .output()
             {
                 let gpu_output = String::from_utf8_lossy(&output.stdout);
                 for line in gpu_output.lines() {
-                    if line.trim().starts_with("Chipset Model:") {
-                        if let Some(model) = line.split(':').nth(1) {
+                    if line.trim().starts_with("Chipset Model:")
+                        && let Some(model) = line.split(':').nth(1) {
                             return model.trim().to_string();
                         }
-                    }
                 }
             }
-        }
 
-        "Unknown".to_string()
+        UNKNOWN.to_string()
     }
 
     fn parse_nvidia_gpu(gpu_info: &str) -> String {
@@ -779,32 +748,29 @@ impl SystemInfo {
         ];
 
         for path in &temp_paths {
-            if let Ok(contents) = fs::read_to_string(path) {
-                if let Ok(temp_millicelsius) = contents.trim().parse::<i32>() {
+            if let Ok(contents) = fs::read_to_string(path)
+                && let Ok(temp_millicelsius) = contents.trim().parse::<i32>() {
                     let temp_celsius = temp_millicelsius / 1000;
                     if temp_celsius > 0 && temp_celsius < 150 {
                         return format!("{}C", temp_celsius);
                     }
                 }
-            }
         }
 
         // Try sensors command
         if let Ok(output) = Command::new("sensors").output() {
             let sensors_output = String::from_utf8_lossy(&output.stdout);
             for line in sensors_output.lines() {
-                if line.contains("Core 0") || line.contains("temp1") {
-                    if let Some(temp_part) = line.split('+').nth(1) {
-                        if let Some(temp) = temp_part.split("C").next() {
+                if (line.contains("Core 0") || line.contains("temp1"))
+                    && let Some(temp_part) = line.split('+').nth(1)
+                        && let Some(temp) = temp_part.split("C").next() {
                             let temp = temp.trim().trim_end_matches('°');
                             return format!("{}C", temp);
                         }
-                    }
-                }
             }
         }
 
-        "Unknown".to_string()
+        UNKNOWN.to_string()
     }
 
     fn get_network_info() -> String {
@@ -814,9 +780,9 @@ impl SystemInfo {
             .output()
         {
             let route_output = String::from_utf8_lossy(&output.stdout);
-            if let Some(line) = route_output.lines().next() {
-                if let Some(dev_part) = line.split("dev ").nth(1) {
-                    if let Some(interface) = dev_part.split_whitespace().next() {
+            if let Some(line) = route_output.lines().next()
+                && let Some(dev_part) = line.split("dev ").nth(1)
+                    && let Some(interface) = dev_part.split_whitespace().next() {
                         // Get IP address for this interface
                         if let Ok(ip_output) = Command::new("ip")
                             .args(["addr", "show", interface])
@@ -826,30 +792,25 @@ impl SystemInfo {
                             for ip_line in ip_info.lines() {
                                 if ip_line.trim().starts_with("inet ")
                                     && !ip_line.contains("127.0.0.1")
-                                {
-                                    if let Some(ip_part) = ip_line.trim().split("inet ").nth(1) {
-                                        if let Some(ip) = ip_part.split('/').next() {
+                                    && let Some(ip_part) = ip_line.trim().split("inet ").nth(1)
+                                        && let Some(ip) = ip_part.split('/').next() {
                                             return format!("{} ({})", ip.trim(), interface);
                                         }
-                                    }
-                                }
                             }
                         }
                         return interface.to_string();
                     }
-                }
-            }
         }
 
-        "Unknown".to_string()
+        UNKNOWN.to_string()
     }
 
     fn get_package_count() -> String {
         let mut counts: Vec<String> = Vec::new();
 
         // pacman (Arch-based)
-        if let Ok(output) = Command::new("pacman").args(["-Q"]).output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("pacman").args(["-Q"]).output()
+            && output.status.success() {
                 let count = String::from_utf8_lossy(&output.stdout)
                     .lines()
                     .filter(|l| !l.trim().is_empty())
@@ -858,15 +819,13 @@ impl SystemInfo {
                     counts.push(format!("{} (pacman)", count));
                 }
             }
-        }
 
         // dpkg (Debian/Ubuntu-based)
-        if counts.is_empty() {
-            if let Ok(output) = Command::new("dpkg-query")
+        if counts.is_empty()
+            && let Ok(output) = Command::new("dpkg-query")
                 .args(["-f", ".\n", "-W"])
                 .output()
-            {
-                if output.status.success() {
+                && output.status.success() {
                     let count = String::from_utf8_lossy(&output.stdout)
                         .lines()
                         .filter(|l| !l.trim().is_empty())
@@ -875,13 +834,11 @@ impl SystemInfo {
                         counts.push(format!("{} (dpkg)", count));
                     }
                 }
-            }
-        }
 
         // rpm (RHEL/Fedora-based)
-        if counts.is_empty() {
-            if let Ok(output) = Command::new("rpm").args(["-qa"]).output() {
-                if output.status.success() {
+        if counts.is_empty()
+            && let Ok(output) = Command::new("rpm").args(["-qa"]).output()
+                && output.status.success() {
                     let count = String::from_utf8_lossy(&output.stdout)
                         .lines()
                         .filter(|l| !l.trim().is_empty())
@@ -890,13 +847,11 @@ impl SystemInfo {
                         counts.push(format!("{} (rpm)", count));
                     }
                 }
-            }
-        }
 
         // xbps (Void Linux)
-        if counts.is_empty() {
-            if let Ok(output) = Command::new("xbps-query").args(["-l"]).output() {
-                if output.status.success() {
+        if counts.is_empty()
+            && let Ok(output) = Command::new("xbps-query").args(["-l"]).output()
+                && output.status.success() {
                     let count = String::from_utf8_lossy(&output.stdout)
                         .lines()
                         .filter(|l| !l.trim().is_empty())
@@ -905,13 +860,11 @@ impl SystemInfo {
                         counts.push(format!("{} (xbps)", count));
                     }
                 }
-            }
-        }
 
         // brew (macOS/Linuxbrew)
-        if counts.is_empty() {
-            if let Ok(output) = Command::new("brew").args(["list"]).output() {
-                if output.status.success() {
+        if counts.is_empty()
+            && let Ok(output) = Command::new("brew").args(["list"]).output()
+                && output.status.success() {
                     let count = String::from_utf8_lossy(&output.stdout)
                         .lines()
                         .filter(|l| !l.trim().is_empty())
@@ -920,13 +873,11 @@ impl SystemInfo {
                         counts.push(format!("{} (brew)", count));
                     }
                 }
-            }
-        }
 
         // pkg (FreeBSD)
-        if counts.is_empty() {
-            if let Ok(output) = Command::new("pkg").args(["info"]).output() {
-                if output.status.success() {
+        if counts.is_empty()
+            && let Ok(output) = Command::new("pkg").args(["info"]).output()
+                && output.status.success() {
                     let count = String::from_utf8_lossy(&output.stdout)
                         .lines()
                         .filter(|l| !l.trim().is_empty())
@@ -935,14 +886,12 @@ impl SystemInfo {
                         counts.push(format!("{} (pkg)", count));
                     }
                 }
-            }
-        }
 
         // Supplemental package managers (always check, add to total)
 
         // flatpak
-        if let Ok(output) = Command::new("flatpak").args(["list"]).output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("flatpak").args(["list"]).output()
+            && output.status.success() {
                 let count = String::from_utf8_lossy(&output.stdout)
                     .lines()
                     .filter(|l| !l.trim().is_empty())
@@ -951,11 +900,10 @@ impl SystemInfo {
                     counts.push(format!("{} (flatpak)", count));
                 }
             }
-        }
 
         // snap
-        if let Ok(output) = Command::new("snap").args(["list"]).output() {
-            if output.status.success() {
+        if let Ok(output) = Command::new("snap").args(["list"]).output()
+            && output.status.success() {
                 let count = String::from_utf8_lossy(&output.stdout)
                     .lines()
                     .filter(|l| !l.trim().is_empty())
@@ -965,10 +913,9 @@ impl SystemInfo {
                     counts.push(format!("{} (snap)", count));
                 }
             }
-        }
 
         if counts.is_empty() {
-            "Unknown".to_string()
+            UNKNOWN.to_string()
         } else {
             counts.join(", ")
         }

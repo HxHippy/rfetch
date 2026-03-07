@@ -55,12 +55,11 @@ impl DataRedactor {
     fn redact_kernel(kernel: &str) -> String {
         // Redact specific kernel version numbers (useful for exploit targeting)
         // Keep the general family (e.g., "6.x" instead of "6.19.6-arch1-1")
-        if let Ok(re) = Regex::new(r"(\d+)\.\d+\.\d+.*") {
-            if let Some(captures) = re.captures(kernel) {
+        if let Ok(re) = Regex::new(r"(\d+)\.\d+\.\d+.*")
+            && let Some(captures) = re.captures(kernel) {
                 let major = &captures[1];
                 return format!("{}.x.x", major);
             }
-        }
 
         // For Darwin kernels
         if kernel.starts_with("Darwin ") {
@@ -111,23 +110,21 @@ impl DataRedactor {
     }
 
     fn redact_network(network: &str) -> String {
-        if network == "Unknown" {
+        if network == crate::sysinfo::UNKNOWN {
             return network.to_string();
         }
 
         // Redact IP addresses and interface names
-        if let Ok(re) = Regex::new(r"(\d+\.\d+\.\d+\.\d+)\s*\(([^)]+)\)") {
-            if re.is_match(network) {
+        if let Ok(re) = Regex::new(r"(\d+\.\d+\.\d+\.\d+)\s*\(([^)]+)\)")
+            && re.is_match(network) {
                 return "XXX.XXX.XXX.XXX".to_string();
             }
-        }
 
         // Redact bare IP addresses
-        if let Ok(re) = Regex::new(r"\d+\.\d+\.\d+\.\d+") {
-            if re.is_match(network) {
+        if let Ok(re) = Regex::new(r"\d+\.\d+\.\d+\.\d+")
+            && re.is_match(network) {
                 return "XXX.XXX.XXX.XXX".to_string();
             }
-        }
 
         // Redact interface names that could reveal hardware
         "Redacted".to_string()

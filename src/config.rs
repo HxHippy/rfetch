@@ -108,13 +108,11 @@ impl Config {
     pub fn load() -> Self {
         let config_path = Self::get_config_path();
 
-        if config_path.exists() {
-            if let Ok(contents) = fs::read_to_string(&config_path) {
-                if let Ok(config) = toml::from_str(&contents) {
+        if config_path.exists()
+            && let Ok(contents) = fs::read_to_string(&config_path)
+                && let Ok(config) = toml::from_str(&contents) {
                     return config;
                 }
-            }
-        }
 
         // Return default config and create config file
         let default_config = Self::default();

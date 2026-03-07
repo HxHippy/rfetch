@@ -1,7 +1,7 @@
 use crate::config::Config;
 use crate::logo::LogoDisplay;
 use crate::redactor::DataRedactor;
-use crate::sysinfo::SystemInfo;
+use crate::sysinfo::{SystemInfo, UNKNOWN};
 use colored::*;
 
 pub struct Display {
@@ -94,7 +94,7 @@ impl Display {
             lines.push(self.format_info_line("Uptime", &info.uptime));
         }
 
-        if self.config.show_init_system && info.init_system != "Unknown" {
+        if self.config.show_init_system && info.init_system != UNKNOWN {
             lines.push(self.format_info_line("Init", &info.init_system));
         }
 
@@ -114,11 +114,11 @@ impl Display {
             lines.push(self.format_info_line("Shell", &info.shell));
         }
 
-        if self.config.show_desktop && info.desktop != "Unknown" {
+        if self.config.show_desktop && info.desktop != UNKNOWN {
             lines.push(self.format_info_line("DE", &info.desktop));
         }
 
-        if self.config.show_wm && info.wm != "Unknown" {
+        if self.config.show_wm && info.wm != UNKNOWN {
             lines.push(self.format_info_line("WM", &info.wm));
         }
 
@@ -126,23 +126,23 @@ impl Display {
             lines.push(self.format_info_line("Terminal", &info.terminal));
         }
 
-        if self.config.show_resolution && info.resolution != "Unknown" {
+        if self.config.show_resolution && info.resolution != UNKNOWN {
             lines.push(self.format_info_line("Resolution", &info.resolution));
         }
 
-        if self.config.show_gpu && info.gpu != "Unknown" {
+        if self.config.show_gpu && info.gpu != UNKNOWN {
             lines.push(self.format_info_line("GPU", &info.gpu));
         }
 
-        if self.config.show_temperature && info.temperature != "Unknown" {
+        if self.config.show_temperature && info.temperature != UNKNOWN {
             lines.push(self.format_info_line("Temperature", &info.temperature));
         }
 
-        if self.config.show_network && info.network != "Unknown" {
+        if self.config.show_network && info.network != UNKNOWN {
             lines.push(self.format_info_line("Network", &info.network));
         }
 
-        if self.config.show_packages && info.packages != "Unknown" {
+        if self.config.show_packages && info.packages != UNKNOWN {
             lines.push(self.format_info_line("Packages", &info.packages));
         }
 
@@ -173,7 +173,7 @@ impl Display {
                     lines.push(self.format_info_line("Fail2Ban", &info.security.fail2ban_status));
                 }
 
-                if self.config.show_secure_boot && info.security.secure_boot != "Unknown" {
+                if self.config.show_secure_boot && info.security.secure_boot != UNKNOWN {
                     lines.push(self.format_info_line("Secure Boot", &info.security.secure_boot));
                 }
             }
